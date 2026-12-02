@@ -1,10 +1,8 @@
-from collections import Counter
+SEQ = "roygbv"
 
-SEQ = 'roygbv'
-IDXS = {i: val for val, i in enumerate(SEQ)}
 
-with open("day02/input.txt") as f:
-    instructions = f.read()
+def main(f: list[str]):
+    instructions = f[0]
 
     idx = 0
     for inst in instructions:

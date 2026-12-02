@@ -1,6 +1,7 @@
 from collections import Counter
 
-with open("day01/input.txt") as f:
+
+def main(f: list[str]):
     lines = [int(x.strip()) for x in f]
 
     c = Counter(lines)
