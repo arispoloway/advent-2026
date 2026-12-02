@@ -20,7 +20,7 @@ def run_day():
 
     def _run_module_on_input_file(path: Path, main: bool = False):
         if main:
-            print("\nMain Input:")
+            print("Main Input:")
         else:
             print(path)
         with open(path) as f:
@@ -28,7 +28,9 @@ def run_day():
             if lines[-1] == "":
                 lines.pop()
 
-        module.main(lines)
+        part1, part2 = module.main(lines)
+        print(part1)
+        print(part2)
 
     for input_file in all_inputs:
         _run_module_on_input_file(input_file)

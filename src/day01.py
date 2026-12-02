@@ -1,17 +1,17 @@
 from collections import Counter
 
 
-def main(f: list[str]):
+def main(f: list[str]) -> tuple[str, str]:
     lines = [int(x.strip()) for x in f]
 
     c = Counter(lines)
     elems = list(c.most_common())
-    product = 1
+    product1 = 1
     for n, _ in elems[:3]:
-        product *= n
-    print(product)
+        product1 *= n
 
-    product = 1
+    product2 = 1
     for n, _ in elems[-3:]:
-        product *= n
-    print(product)
+        product2 *= n
+
+    return str(product1), str(product2)
