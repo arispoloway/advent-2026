@@ -1,35 +1,35 @@
 from collections import Counter
 
 
-def main(f: list[str]):
+def main(f: list[str], real: bool = False):
     grid = f
 
-    count = 0
-    for side_len in range(1, len(grid[0]) - 1):
-        for x in range(0, len(grid[0]) - side_len):
-            for y in range(0, len(grid) - side_len):
-                if (
-                    grid[y][x] == "#"
-                    and grid[y + side_len][x] == "#"
-                    and grid[y][x + side_len] == "#"
-                    and grid[y + side_len][x + side_len] == "#"
-                ):
-                    count += 1
-    yield count
+    trees = {
+        (x, y)
+        for y in range(len(grid))
+        for x in range(len(grid[0]))
+        if grid[y][x] == "#"
+    }
 
-    count = 0
-    for side_x_len in range(1, len(grid[0])):
-        for side_y_len in range(0, len(grid)):
-            for x in range(side_y_len, len(grid[0]) - side_x_len):
-                for y in range(0, len(grid) - side_x_len - side_y_len):
-                    if (
-                        grid[y][x] == "#"
-                        and grid[y + side_y_len][x + side_x_len] == "#"
-                        and grid[y + side_x_len][x - side_y_len] == "#"
-                        and grid[y + side_y_len + side_x_len][
-                            x + side_x_len - side_y_len
-                        ]
-                        == "#"
-                    ):
-                        count += 1
-    yield count
+    part_1_count = 0
+    part_2_count = 0
+
+    for x, y in trees:
+        if grid[y][x] != "#":
+            continue
+
+        # Could also iterate through trees here, ideally with some smart ordering to prevent
+        # extra checks. But this isn't too slow...
+        for side_x_len in range(1, len(grid[0]) - x):
+            for side_y_len in range(0, min(len(grid) - y - side_x_len, x + 1)):
+                if (
+                    grid[y + side_y_len][x + side_x_len] == "#"
+                    and grid[y + side_x_len][x - side_y_len] == "#"
+                    and grid[y + side_y_len + side_x_len][x + side_x_len - side_y_len]
+                    == "#"
+                ):
+                    part_2_count += 1
+                    if side_y_len == 0:
+                        part_1_count += 1
+    yield part_1_count
+    yield part_2_count
