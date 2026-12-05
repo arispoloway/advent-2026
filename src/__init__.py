@@ -29,7 +29,7 @@ def run_day():
             if lines[-1] == "":
                 lines.pop()
 
-        answers = module.main(lines, main)
+        answers = module.main(lines)
         for a in answers:
             print(a)
         duration = time.time() - start

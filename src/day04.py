@@ -24,6 +24,6 @@ def min_steps(barcode: str) -> int:
     return len(barcode)
 
 
-def main(f: list[str], real: bool = False):
+def main(f: list[str]):
     yield sum(map(min_steps, f))
     yield min_steps("".join(f))

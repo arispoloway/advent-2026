@@ -1,7 +1,4 @@
-from collections import Counter
-
-
-def main(f: list[str], real: bool = False):
+def main(f: list[str]):
     grid = f
 
     trees = {
