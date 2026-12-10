@@ -1,7 +1,7 @@
 SEQ = "roygbv"
 
 
-def main(f: list[str]):
+def main(f: list[str], _):
     instructions = f[0]
 
     idx = 0

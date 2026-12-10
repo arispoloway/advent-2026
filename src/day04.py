@@ -1,6 +1,3 @@
-from collections import Counter
-
-
 def test_recurrence(l: int, barcode: str) -> bool:
     for i in range(l):
         known_val: str | None = None

@@ -7,6 +7,7 @@ from math import floor, sqrt
 # you could use n * (n+1) / 2 somehow to approximate the length, and
 # then eventually worked through the math to do it faster that way.
 
+
 def char_at(seed, p):
     if p < len(seed):
         return seed[p]
