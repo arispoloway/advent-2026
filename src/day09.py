@@ -1,6 +1,12 @@
 from enum import IntEnum
 from dataclasses import dataclass
 
+# I initially started with full DFS, but it ended up being too slow.
+# Then I stared at the input for a long time and came up with some hueristics
+# for patterns that would create loops, and gradually eliminated those
+# possibilities. As it turns out, that's all you actually needed for these
+# inputs, so I was able to fully remove the DFS approach
+
 ALL = {"|", "-", "L", "J", "F", "7", '#'}
 ALL_POSSIBILITIES = ALL - {'#'}
 
@@ -88,42 +94,41 @@ class Grid:
     def __init__(self, f: list[str]):
         self.grid = [[x for x in s] for s in f]
 
-
-    def neighbors(self, x: int, y: int, choices: dict[tuple[int, int], str] = {}):
+    def neighbors(self, x: int, y: int) -> tuple[str | None, str | None, str | None, str | None]:
         left, right, up, down = None, None, None, None
         if x > 0:
-            left = choices.get((x - 1, y), self.grid[y][x-1])
+            left = self.grid[y][x-1]
         if y > 0:
-            up = choices.get((x, y - 1), self.grid[y-1][x])
+            up = self.grid[y-1][x]
         if x < (len(self.grid[0]) - 1):
-            right = choices.get((x + 1, y), self.grid[y][x+1])
+            right = self.grid[y][x+1]
         if y < (len(self.grid) - 1):
-            down = choices.get((x, y + 1), self.grid[y+1][x])
+            down = self.grid[y+1][x]
 
-        return Neighbors(left, right, up, down)
+        return left, right, up, down
 
-    def neighbor_possibilities(self, x: int, y: int, choices: dict[tuple[int, int], str] = {}) -> set[str]:
-        ns = self.neighbors(x, y, choices)
+    def neighbor_possibilities(self, x: int, y: int) -> set[str]:
+        left, right, up, down = self.neighbors(x, y)
         possibilities = set(ALL_POSSIBILITIES)
 
-        if ns.right in LEFT_OPEN:
-            possibilities &= RIGHT_OPEN
-        elif ns.right in LEFT_BLOCKED or ns.right is None:
-            possibilities &= RIGHT_BLOCKED
-
-        if ns.left in RIGHT_OPEN:
+        if left in RIGHT_OPEN:
             possibilities &= LEFT_OPEN
-        elif ns.left in RIGHT_BLOCKED or ns.left is None:
+        elif left in RIGHT_BLOCKED or left is None:
             possibilities &= LEFT_BLOCKED
 
-        if ns.up in DOWN_OPEN:
+        if right in LEFT_OPEN:
+            possibilities &= RIGHT_OPEN
+        elif right in LEFT_BLOCKED or right is None:
+            possibilities &= RIGHT_BLOCKED
+
+        if up in DOWN_OPEN:
             possibilities &= UP_OPEN
-        elif ns.up in DOWN_BLOCKED or ns.up is None:
+        elif up in DOWN_BLOCKED or up is None:
             possibilities &= UP_BLOCKED
 
-        if ns.down in UP_OPEN:
+        if down in UP_OPEN:
             possibilities &= DOWN_OPEN
-        elif ns.down in UP_BLOCKED or ns.down is None:
+        elif down in UP_BLOCKED or down is None:
             possibilities &= DOWN_BLOCKED
         return possibilities
 
@@ -171,8 +176,7 @@ class Grid:
 
         return fx == tx and fy == ty
 
-    def test_reduce(self):
-
+    def reduce_loops(self):
         changed = True
         while changed:
             changed = False
@@ -216,77 +220,6 @@ class Grid:
                     self.grid[y][x] = next(iter(p))
 
 
-
-
-    def search_reduce(self):
-        # DFS from (1, 0), FROM_LEFT until get to (0, 0), need to cover all dots
-
-        block_count = sum(1 for row in self.grid for x in row if x == '#')
-        desired_path_len = len(self.grid) * len(self.grid[0]) - block_count
-
-        # known map from input dir and location -> output dir, location, path len
-        known_paths: dict[tuple[Dir, tuple[int, int]], tuple[Dir, tuple[int, int], int]] = {}
-
-        choices: dict[tuple[int, int], str] = {}
-
-        if self.grid[0][1] == '-':
-            starting_dir_options = ['-']
-        elif self.grid[0][1] == '7':
-            starting_dir_options = ['7']
-        else:
-            starting_dir_options = ['-', '7']
-
-        path: list[tuple[Dir, tuple[int, int], list[str], int]] = [(Dir.LEFT, (1, 0), starting_dir_options, 1)]
-        path_len = 1
-
-        while path_len != desired_path_len:
-            in_dir, (x, y), possible_pieces, delta_len = path[-1]
-
-            if len(possible_pieces) == 0 or (x, y) == (0, 0):
-                path_len -= delta_len
-                path.pop()
-
-                if path[-1][2] != ['X']: # Ignore the known paths here
-                    del choices[path[-1][1]] # Remove the choice that was previously made
-                path[-1][2].pop() # Remove this piece as a possibility
-            else:
-                chosen_piece = possible_pieces[-1]
-                chosen_dir= FROM[in_dir][chosen_piece] # Direction it comes out of the chosen piece
-                choices[(x, y)] = chosen_piece
-
-                new_in_dir = OPPOSITE[chosen_dir]
-                dx, dy = DIR_OFFSET[chosen_dir]
-                new_x, new_y = x + dx, y + dy
-
-                if self.grid[new_y][new_x] in ALL_POSSIBILITIES:
-                    orig_x, orig_y, orig_in_dir = new_x, new_y, new_in_dir
-                    orig_in_dir = new_in_dir
-                    if (new_in_dir, (new_x, new_y)) in known_paths:
-                        new_in_dir, (new_x, new_y), out_path_len = known_paths[(new_in_dir, (new_x, new_y))]
-
-                        path_len += out_path_len
-                        path.append((orig_in_dir, (orig_x, orig_y), ["X"], out_path_len))
-                    else:
-                        sub_path_len = 0
-                        while self.grid[new_y][new_x] in ALL_POSSIBILITIES and (new_x, new_y) != (0, 0):
-                            sub_path_len += 1
-                            chosen_dir = FROM[new_in_dir][self.grid[new_y][new_x]]
-                            dx, dy = DIR_OFFSET[chosen_dir]
-                            new_x, new_y = new_x + dx, new_y + dy
-                            new_in_dir = OPPOSITE[chosen_dir]
-
-                        known_paths[(orig_in_dir, (orig_x, orig_y))] = (new_in_dir, (new_x, new_y), sub_path_len)
-                        path_len += sub_path_len
-                        path.append((orig_in_dir, (orig_x, orig_y), ["X"], sub_path_len))
-
-                new_possible_directions = self.neighbor_possibilities(new_x, new_y, choices)
-                path.append((new_in_dir, (new_x, new_y), list(new_possible_directions), 1))
-                path_len += 1
-
-        for (x, y), c in choices.items():
-            self.grid[y][x] = c
-
-
     def cost(self) -> int:
         c = 0
         for y, row in enumerate(self.grid):
@@ -307,9 +240,6 @@ def main(f: list[str], real: bool = False):
 
     #yield g
     yield g.cost()
-    #g.search_reduce()
-    g.test_reduce()
-    #yield g
-    #g.search_reduce()
+    g.reduce_loops()
     #yield g
     yield g.cost()
