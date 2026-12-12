@@ -15,3 +15,4 @@ module-root = ""
 
 [project.scripts]
 solve = "src:run_day"
+solve-all = "src:run_all"
