@@ -241,6 +241,7 @@ def main(f: list[str], real: bool = False):
 
     # yield g
     yield g.cost()
+    yield g
     g.reduce_loops()
     # yield g
     yield g.cost()
