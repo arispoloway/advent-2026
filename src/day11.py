@@ -84,7 +84,15 @@ def next_ranges(
 
 
 def main(f: list[str], real: bool = False):
-    # Pt1, ctrl+f each line for 'if', add " else acc" to those lines, then run after acc=2026 in a python repl
+    # Dumb eval approach. My initial implementation was literally to add `else acc`
+    # to all lines and run it in a python repl
+    acc = 2026
+    for inst in f:
+        acc = eval(
+            (inst + " else acc" if " if " in inst else inst).split("=")[1],
+            locals={"acc": acc},
+        )
+    yield acc
 
     ranges = [(-9999999999999999999999, 99999999999999999999999, 1)]
 
