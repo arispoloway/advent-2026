@@ -1,7 +1,7 @@
 from collections import Counter
 
 
-def main(f: list[str], _):
+def main(f: list[str]):
     elems = list(Counter(map(int, f)).most_common())
 
     product = 1

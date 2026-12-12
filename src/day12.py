@@ -199,6 +199,6 @@ class Problem:
         )
 
 
-def main(f: list[str], real: bool = False):
+def main(f: list[str]):
     x = Problem(f)
     yield x.solve()

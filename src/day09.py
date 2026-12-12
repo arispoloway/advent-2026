@@ -235,13 +235,10 @@ class Grid:
         return "\n".join("".join(x) for x in self.grid).translate(TILE_MAP)
 
 
-def main(f: list[str], real: bool = False):
+def main(f: list[str]):
     g = Grid(f)
     g.reduce()
 
-    # yield g
     yield g.cost()
-    yield g
     g.reduce_loops()
-    # yield g
     yield g.cost()

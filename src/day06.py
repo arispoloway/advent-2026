@@ -6,8 +6,8 @@ class Grid:
         self.grid: dict[int, set[int]] = defaultdict(set)
 
         for line in f:
-            pos1, connections = line.split('-')
-            connections = [int(x) for x in connections.split(',')]
+            pos1, connections = line.split("-")
+            connections = [int(x) for x in connections.split(",")]
             for conn in connections:
                 self.grid[int(pos1)].add(conn)
                 self.grid[conn].add(int(pos1))
@@ -33,7 +33,9 @@ class Grid:
         while len(self.grid[n]) != 2:
             seen.add(n)
             array[-1].append(n)
-            n = next(x for x in self.grid[n] if x not in seen and len(self.grid[x])<= 3)
+            n = next(
+                x for x in self.grid[n] if x not in seen and len(self.grid[x]) <= 3
+            )
 
         seen.add(n)
         array[-1].append(n)
@@ -47,9 +49,7 @@ class Grid:
                         seen.add(x)
                         array[-1].append(x)
 
-
         return array
-
 
 
 def move_points(delta, *points):
@@ -58,7 +58,10 @@ def move_points(delta, *points):
 
 
 def find_idx(arr, num):
-    return next((x, y) for x, row in enumerate(arr) for y, n in enumerate(row) if n == num)
+    return next(
+        (x, y) for x, row in enumerate(arr) for y, n in enumerate(row) if n == num
+    )
+
 
 def rotate_points_around(p1, *points):
     for p in points:
@@ -88,9 +91,11 @@ def main(f: list[str]):
     idx_2 = find_idx(arr, 2)
     idx_3 = find_idx(arr, 3)
     idx_2026 = find_idx(arr, 2026)
-    dx, dy = id_1_loc[0] - idx_1[0],  id_1_loc[1] - idx_1[1]
+    dx, dy = id_1_loc[0] - idx_1[0], id_1_loc[1] - idx_1[1]
     idx_1, idx_2, idx_3, idx_2026 = move_points((dx, dy), idx_1, idx_2, idx_3, idx_2026)
-    idx_1, idx_2, idx_3, idx_2026 = rotate_points_around(idx_1, idx_1, idx_2, idx_3, idx_2026)
+    idx_1, idx_2, idx_3, idx_2026 = rotate_points_around(
+        idx_1, idx_1, idx_2, idx_3, idx_2026
+    )
 
     # Technically this is not a general solution. It could require more rotating, flipping, etc.
     # The proper thing to do would be to inspect the ideal diff vs points 1 and 2, and have

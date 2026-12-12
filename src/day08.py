@@ -20,7 +20,7 @@ def char_at(seed, p):
     return char_at(seed, 2 * (n - 1) - p + last_size)
 
 
-def main(f: list[str], real: bool = False):
+def main(f: list[str]):
     seed = f[0].split(" ")[1]
     start = int(f[1].split(" ")[-1]) - 1
     length = int(f[2].split(" ")[-1])

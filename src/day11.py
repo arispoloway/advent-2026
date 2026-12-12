@@ -83,7 +83,7 @@ def next_ranges(
     return new_ranges
 
 
-def main(f: list[str], real: bool = False):
+def main(f: list[str]):
     # Dumb eval approach. My initial implementation was literally to add `else acc`
     # to all lines and run it in a python repl
     acc = 2026

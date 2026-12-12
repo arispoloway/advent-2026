@@ -81,7 +81,7 @@ class Graph:
         return 1
 
 
-def main(f: list[str], real: bool = False):
+def main(f: list[str]):
     gs: list[list[str]] = []
     g: list[str] = []
 

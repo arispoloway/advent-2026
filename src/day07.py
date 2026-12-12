@@ -90,7 +90,7 @@ def format_complex(c: complex) -> str:
     return f"{round(c.real)},{round(c.imag)}"
 
 
-def main(f: list[str], real: bool = False):
+def main(f: list[str]):
     system: EqSystem[complex] = EqSystem()
 
     for line in f:
